@@ -50,7 +50,7 @@ class IndustrialReconstruction(Node):
 
         self.bridge = CvBridge()
 
-        self.buffer = Buffer(cache_time=Duration(seconds=10 * 20))
+        self.buffer = Buffer()
         self.tf_listener = TransformListener(buffer=self.buffer, node=self)
 
         self.tsdf_volume = None
