@@ -249,6 +249,11 @@ class IndustrialReconstruction(Node):
 
         self.record = False
 
+        if (req.archive_directory != "" and self.archive_data == False):
+                    self.get_logger().warning("Archive data parameter set False but archive directory is not empty. " \
+                    "To archive data, set the archive_data parameter True.")
+        
+
         while not self.integration_done:
             self.create_rate(1).sleep()
 
@@ -300,9 +305,6 @@ class IndustrialReconstruction(Node):
             self.archiveData(req.archive_directory)
             archive_mesh_filepath = join(req.archive_directory, "integrated.ply")
             o3d.io.write_triangle_mesh(archive_mesh_filepath, mesh, False, True)
-
-        if (req.archive_directory != "" and self.archive_data == False):
-            self.get_logger().warning("Archive data parameter set False but archive directory is not empty. To archive data, set the archive_data parameter True")
 
         self.get_logger().info("\n \n INDUSTRIAL RECONSTRUCTION PIPLINE HAS COMPLETED \n \n")
 
