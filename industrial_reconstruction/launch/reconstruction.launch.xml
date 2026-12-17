@@ -6,7 +6,7 @@
   <arg name="camera_info_topic"/>
   <arg name="cache_count" default="10"/>
   <arg name="slop" default="0.01"/>
-  <arg name="archive_data" default="True"/>
+  <arg name="archive_data" default="true"/>
 
   <node pkg="industrial_reconstruction" exec="industrial_reconstruction" name="industrial_reconstruction" output="screen">
     <param name="depth_image_topic" value="$(var depth_image_topic)"/>
