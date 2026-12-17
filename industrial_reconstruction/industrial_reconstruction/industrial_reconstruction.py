@@ -96,6 +96,7 @@ class IndustrialReconstruction(Node):
         self.declare_parameter("camera_info_topic")
         self.declare_parameter("cache_count", 10)
         self.declare_parameter("slop", 0.01)
+        self.declare_parameter("archive_data", True)
 
         try:
             self.depth_image_topic = str(self.get_parameter('depth_image_topic').value)
@@ -117,6 +118,10 @@ class IndustrialReconstruction(Node):
             self.slop = float(self.get_parameter('slop').value)
         except:
             self.get_logger().info("Failed to load slop parameter")
+        try:
+            self.archive_data = self.get_parameter('archive_data').value
+        except:
+            self.get_logger().info("Failed to load archive_data parameter")
         allow_headerless = False
 
         self.get_logger().info("depth_image_topic - " + self.depth_image_topic)
@@ -243,6 +248,11 @@ class IndustrialReconstruction(Node):
 
         self.record = False
 
+        if (req.archive_directory != "" and self.archive_data == False):
+                    self.get_logger().warning("Archive data parameter set False but archive directory is not empty. " \
+                    "To archive data, set the archive_data parameter True.")
+        
+
         while not self.integration_done:
             self.create_rate(1).sleep()
 
@@ -289,14 +299,14 @@ class IndustrialReconstruction(Node):
         self.mesh_pub.publish(mesh_msg)
         self.get_logger().info("Mesh Saved to " + req.mesh_filepath)
 
-        if (req.archive_directory != ""):
+        if (req.archive_directory != "" and self.archive_data):
             self.get_logger().info("Archiving data to " + req.archive_directory)
             self.archiveData(req.archive_directory)
             archive_mesh_filepath = join(req.archive_directory, "integrated.ply")
             o3d.io.write_triangle_mesh(archive_mesh_filepath, mesh, False, True)
 
-        self.get_logger().info("Finished archiving data to " + req.archive_directory)
         self.get_logger().info("\n \n INDUSTRIAL RECONSTRUCTION PIPLINE HAS COMPLETED \n \n")
+
         res.success = True
         res.message = "Mesh Saved to " + req.mesh_filepath
         return res
@@ -337,9 +347,11 @@ class IndustrialReconstruction(Node):
                         rgb_pose[1, 3] = rgb_t[1]
                         rgb_pose[2, 3] = rgb_t[2]
 
-                        self.depth_images.append(data[0])
-                        self.color_images.append(data[1])
-                        self.rgb_poses.append(rgb_pose)
+                        if self.archive_data:
+                            self.depth_images.append(data[0])
+                            self.color_images.append(data[1])
+                            self.rgb_poses.append(rgb_pose)
+
                         if self.live_integration and self.tsdf_volume is not None:
                             self.integration_done = False
                             try:
